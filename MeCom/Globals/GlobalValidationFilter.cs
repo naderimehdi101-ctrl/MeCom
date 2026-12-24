@@ -1,4 +1,4 @@
-namespace MeCom.GlobalValidator;
+namespace MeCom.Globals;
 
 public sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator) : IEndpointFilter
 {
