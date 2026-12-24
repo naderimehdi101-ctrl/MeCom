@@ -1,0 +1,11 @@
+@MeCom_HostAddress = http://localhost:5242
+
+GET {{MeCom_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{MeCom_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

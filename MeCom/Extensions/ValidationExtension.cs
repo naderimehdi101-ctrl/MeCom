@@ -1,0 +1,73 @@
+namespace MeCom.Extensions;
+
+public static class ValidationExtensions
+{
+    public static IRuleBuilderOptions<T, string> ValidName<T>(
+        this IRuleBuilder<T, string> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Name is required.")
+            .MinimumLength(2).WithMessage("Name must be at least 2 characters.")
+            .MaximumLength(100).WithMessage("Name must not exceed 100 characters.");
+
+    public static IRuleBuilderOptions<T, string> ValidSku<T>(
+        this IRuleBuilder<T, string> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("SKU is required.")
+            .MinimumLength(3).WithMessage("SKU must be at least 3 characters.")
+            .MaximumLength(40).WithMessage("SKU must not exceed 40 characters.")
+            .Matches("^[A-Za-z0-9-]+$")
+            .WithMessage("SKU can only contain letters, numbers, and hyphens.");
+
+    public static IRuleBuilderOptions<T, long> ValidPriceCents<T>(
+        this IRuleBuilder<T, long> ruleBuilder)
+        => ruleBuilder
+            .GreaterThan(0).WithMessage("Price must be greater than 0 cents.")
+            .LessThanOrEqualTo(100_000_000).WithMessage("Price exceeds maximum allowed amount.");
+
+    public static IRuleBuilderOptions<T, string> ValidCurrency<T>(
+        this IRuleBuilder<T, string> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Currency is required.")
+            .Length(3).WithMessage("Currency must be a 3-letter ISO code.")
+            .Matches("^[A-Za-z]{3}$").WithMessage("Currency must contain only letters.");
+
+    public static IRuleBuilderOptions<T, int> ValidStockQuantity<T>(
+        this IRuleBuilder<T, int> ruleBuilder)
+        => ruleBuilder
+            .GreaterThanOrEqualTo(0).WithMessage("Stock quantity cannot be negative.");
+
+    public static IRuleBuilderOptions<T, Guid> ValidId<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Id is required.");
+}
+
+public sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator) : IEndpointFilter
+    where TRequest : class
+{
+    public async ValueTask<object?> InvokeAsync(
+        EndpointFilterInvocationContext context,
+        EndpointFilterDelegate next)
+    {
+        var request = context.Arguments.OfType<TRequest>().FirstOrDefault();
+        if (request is null)
+            return await next(context);
+
+        var validationResult = await validator.ValidateAsync(
+            request,
+            context.HttpContext.RequestAborted);
+
+        if (!validationResult.IsValid)
+        {
+            var errors = validationResult.Errors
+                .GroupBy(error => error.PropertyName)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.Select(error => error.ErrorMessage).ToArray());
+
+            return Results.ValidationProblem(errors);
+        }
+
+        return await next(context);
+    }
+}

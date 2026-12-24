@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "dgSpecHash": "22yKo9fuZHM=",
+  "success": true,
+  "projectFilePath": "C:\\MeCom\\MeCom\\MeCom\\MeCom.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\rezan\\.nuget\\packages\\fluentresults\\4.0.0\\fluentresults.4.0.0.nupkg.sha512",
+    "C:\\Users\\rezan\\.nuget\\packages\\fluentvalidation\\12.2.0\\fluentvalidation.12.2.0.nupkg.sha512",
+    "C:\\Users\\rezan\\.nuget\\packages\\microsoft.aspnetcore.openapi\\11.0.0\\microsoft.aspnetcore.openapi.11.0.0.nupkg.sha512",
+    "C:\\Users\\rezan\\.nuget\\packages\\microsoft.entityframeworkcore\\11.0.1\\microsoft.entityframeworkcore.11.0.1.nupkg.sha512",
+    "C:\\Users\\rezan\\.nuget\\packages\\microsoft.entityframeworkcore.abstractions\\11.0.1\\microsoft.entityframeworkcore.abstractions.11.0.1.nupkg.sha512",
+    "C:\\Users\\rezan\\.nuget\\packages\\microsoft.entityframeworkcore.analyzers\\11.0.1\\microsoft.entityframeworkcore.analyzers.11.0.1.nupkg.sha512",
+    "C:\\Users\\rezan\\.nuget\\packages\\microsoft.openapi\\3.11.0\\microsoft.openapi.3.11.0.nupkg.sha512"
+  ],
+  "logs": []
+}
