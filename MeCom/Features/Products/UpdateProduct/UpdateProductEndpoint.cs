@@ -16,6 +16,7 @@ public sealed class UpdateProductEndpoint : IEndpoint
 
             return Results.Ok(result.Value);
         })
+        .AddEndpointFilter<ValidationFilter<UpdateProductRequest>>()
         .WithTags("Products");
     }
 }
