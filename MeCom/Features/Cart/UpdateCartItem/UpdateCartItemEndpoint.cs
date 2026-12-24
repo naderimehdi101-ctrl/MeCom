@@ -1,0 +1,22 @@
+namespace MeCom.Features.Cart.UpdateCartItem;
+
+public sealed class UpdateCartItemEndpoint : IEndpoint
+{
+    public static void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPut("/carts/{cartId:guid}/items/{itemId:guid}", async (
+            Guid cartId,
+            Guid itemId,
+            UpdateCartItemRequest request,
+            UpdateCartItemHandler handler,
+            CancellationToken ct) =>
+        {
+            var result = await handler.HandleAsync(cartId, itemId, request, ct);
+            if (result.IsFailed)
+                return result.ToProblemDetails();
+
+            return Results.Ok(result.Value);
+        })
+        .WithTags("Cart");
+    }
+}

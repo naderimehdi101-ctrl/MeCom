@@ -1,0 +1,14 @@
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\MeCom.csproj.AssemblyReference.cache
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\HotReload\browser-tools-key.public.json
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\HotReload\browser-tools-key.private.json
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\rpswa.dswa.cache.json
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\MeCom.GeneratedMSBuildEditorConfig.editorconfig
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\MeCom.AssemblyInfoInputs.cache
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\MeCom.AssemblyInfo.cs
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\MeCom.csproj.CoreCompileInputs.cache
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\MeCom.MvcApplicationPartsAssemblyInfo.cs
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\MeCom.MvcApplicationPartsAssemblyInfo.cache
+C:\MeCom\MeCom\MeCom\obj\Debug\net11.0\MeCom.sourcelink.json

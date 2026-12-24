@@ -42,6 +42,37 @@ public static class ValidationExtensions
             .NotEmpty().WithMessage("Id is required.");
 }
 
+public static class CartValidationExtensions
+{
+    public const int MaxItemQuantity = 99;
+
+    public static IRuleBuilderOptions<T, Guid> ValidCartId<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Cart id is required.");
+
+    public static IRuleBuilderOptions<T, Guid> ValidCartItemId<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Cart item id is required.");
+
+    public static IRuleBuilderOptions<T, Guid> ValidUserId<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("User id is required.");
+
+    public static IRuleBuilderOptions<T, Guid> ValidProductId<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Product id is required.");
+
+    public static IRuleBuilderOptions<T, int> ValidCartQuantity<T>(
+        this IRuleBuilder<T, int> ruleBuilder)
+        => ruleBuilder
+            .InclusiveBetween(1, MaxItemQuantity)
+            .WithMessage($"Quantity must be between 1 and {MaxItemQuantity}.");
+}
+
 public sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator) : IEndpointFilter
     where TRequest : class
 {
@@ -71,3 +102,4 @@ public sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator) :
         return await next(context);
     }
 }
+
