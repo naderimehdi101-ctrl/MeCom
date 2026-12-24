@@ -1,4 +1,4 @@
-namespace MeCom.GlobalExceptionHandler;
+namespace MeCom.Globals;
 
 public class GlobalExceptionHandler : IExceptionHandler
 {
