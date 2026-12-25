@@ -1,6 +1,6 @@
 namespace MeCom.Extensions;
 
-public static class ValidationExtensions
+public static class ProductValidationExtensions
 {
     public static IRuleBuilderOptions<T, string> ValidName<T>(
         this IRuleBuilder<T, string> ruleBuilder)
@@ -71,6 +71,35 @@ public static class CartValidationExtensions
         => ruleBuilder
             .InclusiveBetween(1, MaxItemQuantity)
             .WithMessage($"Quantity must be between 1 and {MaxItemQuantity}.");
+}
+
+public static class OrderValidationExtensions
+{
+    public static IRuleBuilderOptions<T, Guid> ValidOrderId<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Order id is required.");
+
+    public static IRuleBuilderOptions<T, Guid> ValidOrderItemId<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Order item id is required.");
+
+    public static IRuleBuilderOptions<T, OrderStatus> ValidOrderStatus<T>(
+        this IRuleBuilder<T, OrderStatus> ruleBuilder)
+        => ruleBuilder
+            .IsInEnum().WithMessage("Invalid order status.");
+
+    public static IRuleBuilderOptions<T, long> ValidTotalCents<T>(
+        this IRuleBuilder<T, long> ruleBuilder)
+        => ruleBuilder
+            .GreaterThan(0).WithMessage("Total amount must be greater than 0.");
+
+    public static IRuleBuilderOptions<T, int> ValidOrderQuantity<T>(
+        this IRuleBuilder<T, int> ruleBuilder)
+        => ruleBuilder
+            .InclusiveBetween(1, CartValidationExtensions.MaxItemQuantity)
+            .WithMessage($"Quantity must be between 1 and {CartValidationExtensions.MaxItemQuantity}.");
 }
 
 public sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator) : IEndpointFilter

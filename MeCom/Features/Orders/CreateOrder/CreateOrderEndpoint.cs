@@ -1,0 +1,20 @@
+namespace MeCom.Features.Orders.CreateOrder;
+
+public sealed class CreateOrderEndpoint : IEndpoint
+{
+    public static void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/orders", async (
+            CreateOrderRequest request,
+            CreateOrderHandler handler,
+            CancellationToken ct) =>
+        {
+            var result = await handler.HandleAsync(request, ct);
+            if (result.IsFailed)
+                return result.ToProblemDetails();
+
+            return Results.Created($"/orders/{result.Value.Id}", result.Value);
+        })
+        .WithTags("Orders");
+    }
+}
