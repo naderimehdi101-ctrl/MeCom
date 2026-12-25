@@ -1,18 +1,22 @@
 
 
-var builder = WebApplication.CreateBuilder();
 
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
     .AddOptions<JwtOptions>()
     .BindConfiguration(JwtOptions.SectionName)
     .ValidateDataAnnotations()
     .ValidateOnStart();
-    
-builder.Services.AddSingleton<JwtSigningKeyProvider>();
 
-builder.Services.AddDbContext<MeComDbContext>(options => 
-    options.UseNpgsql("Data Source=MeCom.db"));   
+builder.Services.AddSingleton<JwtSigningKeyProvider>();    
+
+builder.Services.AddDbContext<MeComDbContext>(options => options.UseNpgsql("Data Source=MeCom.db"));
+
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
+
+builder.Services.AddOutputCache();
 
 builder.AddMeComServices();
 
@@ -24,7 +28,17 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+
+app.UseHttpsRedirection();
+
+app.UseOutputCache();
+
+app.UseAuthentication();
+app.UseRateLimiter();
+app.UseAuthorization();
+
+app.MapEndpoints(typeof(Program).Assembly);
+
 app.MapEndpoints();
-
-
 app.Run();

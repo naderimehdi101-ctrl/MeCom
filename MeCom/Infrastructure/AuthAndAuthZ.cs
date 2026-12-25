@@ -38,8 +38,12 @@ public static class Authorization
 {
     public static WebApplicationBuilder AddAuthorization(this WebApplicationBuilder builder)
     {
-        builder.Services.AddAuthorization();
-        
+        builder.Services.AddAuthorization(options =>
+        {
+        options.AddPolicy("Admin", policy => policy.RequireRole(Role.Admin.ToString()));
+        options.AddPolicy("User", policy => policy.RequireRole(Role.User.ToString()));
+        });
+
         return builder;
     }
 }
