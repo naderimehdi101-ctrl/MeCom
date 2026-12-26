@@ -1,6 +1,6 @@
 namespace MeCom.Globals;
 
-public sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator) : IEndpointFilter
+public sealed class GlobalValidationFilter<TRequest>(IValidator<TRequest> validator) : IEndpointFilter
 {
     public async ValueTask<object?> InvokeAsync(
         EndpointFilterInvocationContext context,

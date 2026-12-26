@@ -41,4 +41,3 @@ public sealed class InsufficientStockError(string sku, int requested, int availa
 public sealed class PaymentFailedError(string message) : Error(message);
 
 
-

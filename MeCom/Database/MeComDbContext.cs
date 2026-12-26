@@ -2,12 +2,12 @@ namespace MeCom.Database;
 
 public class MeComDbContext : DbContext
 {
-    public DbSet<Product> Products { get; set; } = null!;
-    public DbSet<Cart> Carts { get; set; } = null!;
-    public DbSet<CartItem> CartItems { get; set; } = null!;
-    public DbSet<Order> Orders { get; set; } = null!;
-    public DbSet<OrderItem> OrderItems { get; set; } = null!;
-    public DbSet<User> Users { get; set; } = null!;
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<User> Users => Set<User>();
 
     public MeComDbContext(DbContextOptions<MeComDbContext> options) : base(options)
     {
