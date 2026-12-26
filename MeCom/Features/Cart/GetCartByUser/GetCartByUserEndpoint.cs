@@ -15,6 +15,7 @@ public sealed class GetCartByUserEndpoint : IEndpoint
 
             return Results.Ok(result.Value);
         })
+        .RequireRateLimiting(RateLimitingPolicies.ApiStandard)
         .WithTags("Cart");
     }
 }

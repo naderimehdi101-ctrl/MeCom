@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.IdentityModel.JsonWebTokens;
 
-namespace GymMe.Helpers;
+namespace MeCom.Helpers;
 
 public static class ClaimPrincipal
 {

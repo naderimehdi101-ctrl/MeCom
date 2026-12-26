@@ -15,6 +15,7 @@ public sealed class CreateOrderEndpoint : IEndpoint
 
             return Results.Created($"/orders/{result.Value.Id}", result.Value);
         })
+        .AddEndpointFilter<ValidationFilter<CreateOrderRequest>>()
         .WithTags("Orders");
     }
 }

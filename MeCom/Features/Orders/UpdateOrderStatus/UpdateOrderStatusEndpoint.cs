@@ -16,6 +16,7 @@ public sealed class UpdateOrderStatusEndpoint : IEndpoint
 
             return Results.Ok(result.Value);
         })
+        .AddEndpointFilter<ValidationFilter<UpdateOrderStatusRequest>>()
         .WithTags("Orders");
     }
 }

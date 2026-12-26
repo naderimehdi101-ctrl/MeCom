@@ -16,6 +16,7 @@ public sealed class AddCartItemEndpoint : IEndpoint
 
             return Results.Created($"/carts/{cartId}/items/{result.Value.Id}", result.Value);
         })
+        .AddEndpointFilter<ValidationFilter<AddCartItemRequest>>()
         .WithTags("Cart");
     }
 }

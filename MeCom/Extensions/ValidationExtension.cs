@@ -102,6 +102,30 @@ public static class OrderValidationExtensions
             .WithMessage($"Quantity must be between 1 and {CartValidationExtensions.MaxItemQuantity}.");
 }
 
+public static class UserValidationExtensions
+{
+    public static IRuleBuilderOptions<T, string> ValidEmail<T>(
+        this IRuleBuilder<T, string> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Email is required.")
+            .EmailAddress().WithMessage("Invalid email format.")
+            .MaximumLength(254).WithMessage("Email must not exceed 254 characters.");
+
+    public static IRuleBuilderOptions<T, string> ValidPassword<T>(
+        this IRuleBuilder<T, string> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Password is required.")
+            .MinimumLength(8).WithMessage("Password must be at least 8 characters.")
+            .MaximumLength(100).WithMessage("Password must not exceed 100 characters.");
+
+    public static IRuleBuilderOptions<T, Role> ValidRole<T>(
+        this IRuleBuilder<T, Role> ruleBuilder)
+        => ruleBuilder
+            .IsInEnum().WithMessage("Invalid role.");
+}
+
+
+
 public sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator) : IEndpointFilter
     where TRequest : class
 {

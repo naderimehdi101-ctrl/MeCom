@@ -17,6 +17,7 @@ public sealed class UpdateCartItemEndpoint : IEndpoint
 
             return Results.Ok(result.Value);
         })
+        .AddEndpointFilter<ValidationFilter<UpdateCartItemRequest>>()
         .WithTags("Cart");
     }
 }
