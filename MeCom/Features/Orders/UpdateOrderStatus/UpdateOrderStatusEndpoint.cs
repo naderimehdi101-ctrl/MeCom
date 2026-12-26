@@ -8,11 +8,14 @@ public sealed class UpdateOrderStatusEndpoint : IEndpoint
             Guid orderId,
             UpdateOrderStatusRequest request,
             UpdateOrderStatusHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(orderId, request, ct);
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CacheTags.Orders, ct);    
 
             return Results.Ok(result.Value);
         })

@@ -8,11 +8,14 @@ public sealed class AddCartItemEndpoint : IEndpoint
             Guid cartId,
             AddCartItemRequest request,
             AddCartItemHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(cartId, request, ct);
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CacheTags.Carts, ct);   
 
             return Results.Created($"/carts/{cartId}/items/{result.Value.Id}", result.Value);
         })

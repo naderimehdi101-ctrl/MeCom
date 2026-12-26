@@ -8,11 +8,14 @@ public sealed class UpdateProductEndpoint : IEndpoint
             Guid id,
             UpdateProductRequest request,
             UpdateProductHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(id, request, ct);
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CacheTags.Products, ct);    
 
             return Results.Ok(result.Value);
         })

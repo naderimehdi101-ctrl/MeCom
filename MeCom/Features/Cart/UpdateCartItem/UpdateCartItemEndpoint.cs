@@ -9,11 +9,14 @@ public sealed class UpdateCartItemEndpoint : IEndpoint
             Guid itemId,
             UpdateCartItemRequest request,
             UpdateCartItemHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(cartId, itemId, request, ct);
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CacheTags.Carts, ct);    
 
             return Results.Ok(result.Value);
         })
