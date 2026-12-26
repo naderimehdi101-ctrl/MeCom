@@ -16,7 +16,7 @@ builder.Services.AddDbContext<MeComDbContext>(options => options.UseNpgsql("Data
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
-builder.Services.AddOutputCache();
+builder.Services.AddMeComOutputCache();
 
 builder.AddMeComServices();
 
