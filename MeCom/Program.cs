@@ -26,6 +26,8 @@ builder.AddAuthorization();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+builder.AddSwaggerAuth();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -33,6 +35,8 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 app.UseOutputCache();
+
+app.UseSwaggerAndSwaggerUI();
 
 app.UseAuthentication();
 app.UseRateLimiter();
