@@ -52,7 +52,7 @@ internal static class RateLimitPartitionKey
     public static string ForUserOrIp(HttpContext httpContext)
     {
         var userId = httpContext.User.GetUserId();
-        if (userId is null)
+        if (userId is not null)
             return $"user ID: {userId}";
 
         var ip = httpContext.Connection.RemoteIpAddress;

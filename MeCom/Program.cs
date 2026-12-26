@@ -11,11 +11,17 @@ builder.Services
 
 builder.Services.AddSingleton<JwtSigningKeyProvider>();    
 
-builder.Services.AddDbContext<MeComDbContext>(options => options.UseNpgsql("Data Source=MeCom.db"));
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
+builder.Services.AddDbContext<MeComDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
+builder.Services.AddRateLimiting(builder.Configuration);
 builder.Services.AddMeComOutputCache();
 
 builder.AddMeComServices();
@@ -44,5 +50,4 @@ app.UseAuthorization();
 
 app.MapEndpoints(typeof(Program).Assembly);
 
-app.MapEndpoints();
 app.Run();
