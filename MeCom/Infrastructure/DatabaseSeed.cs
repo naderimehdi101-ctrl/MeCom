@@ -12,22 +12,17 @@ public static class DatabaseSeedExtension
 
         await db.Database.EnsureCreatedAsync();
 
-        var adminExists = await db.Users.AnyAsync(x => x.Role == Role.Admin);
-        if (adminExists)
-            return;
-
         var email = config["DefaultAdmin:Email"]?.ToLower().Trim()
             ?? throw new InvalidOperationException("Configuration error: 'DefaultAdmin:Email' is missing.");
 
         var password = config["DefaultAdmin:Password"]
             ?? throw new InvalidOperationException("Configuration error: 'DefaultAdmin:Password' is missing.");
 
-        var admin = new User
-        {
-            Email = email,
-            Role = Role.Admin
-        };
+        var exists = await db.Users.AnyAsync(x => x.Role == Role.Admin || x.Email == email);
+        if (exists)
+            return;
 
+        var admin = new User { Email = email, Role = Role.Admin };
         admin.PasswordHash = hasher.HashPassword(admin, password);
 
         db.Users.Add(admin);

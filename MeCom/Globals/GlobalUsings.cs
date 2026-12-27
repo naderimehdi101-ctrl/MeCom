@@ -25,6 +25,10 @@ global using MeCom.Features.Products.DeleteProduct;
 global using MeCom.Features.Products.GetProduct;
 global using MeCom.Features.Products.UpdateProduct;
 
+//HealthChecks
+
+global using MeCom.Features.HealthChecks;
+
 // System
 global using System.ComponentModel.DataAnnotations;
 global using System.IdentityModel.Tokens.Jwt;
