@@ -124,11 +124,6 @@ public static class UserValidationExtensions
             .IsInEnum().WithMessage("Invalid role.");
 }
 
-<<<<<<< HEAD
-=======
-
-
->>>>>>> fb77c58644d40f07b603f1f500c8456d27e38711
 public sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator) : IEndpointFilter
     where TRequest : class
 {

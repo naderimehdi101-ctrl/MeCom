@@ -15,10 +15,7 @@ public sealed class LoginEndpoint : IEndpoint
             return Results.Ok(result.Value);
         })
         .AddEndpointFilter<ValidationFilter<LoginRequest>>()
-<<<<<<< HEAD
-=======
         .RequireRateLimiting(RateLimitingPolicies.AuthStrict)
->>>>>>> fb77c58644d40f07b603f1f500c8456d27e38711
         .WithTags("Accounts");
     }
 }
