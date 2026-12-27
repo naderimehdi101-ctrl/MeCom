@@ -17,6 +17,7 @@ public sealed class CreateProductEndpoint : IEndpoint
             return Results.Created($"/products/{result.Value.Id}", result.Value);
         })
         .AddEndpointFilter<ValidationFilter<CreateProductRequest>>()
+        .AddEndpointFilter<IdempotencyFilter>()
         .WithTags("Products");
     }
 }

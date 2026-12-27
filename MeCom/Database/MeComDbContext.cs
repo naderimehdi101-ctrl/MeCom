@@ -8,6 +8,7 @@ public class MeComDbContext : DbContext
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     public MeComDbContext(DbContextOptions<MeComDbContext> options) : base(options)
     {

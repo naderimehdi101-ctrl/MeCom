@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 //Program.cs
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,7 @@ builder.Services
 builder.Services.AddSingleton<JwtSigningKeyProvider>();    
 
 builder.Services.AddDbContext<MeComDbContext>(options => options.UseSqlite("Data Source=MeCom.db"));
+builder.Services.AddMeComHealthChecks();
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);

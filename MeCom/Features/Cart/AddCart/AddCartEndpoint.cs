@@ -19,6 +19,7 @@ public sealed class AddCartEndpoint : IEndpoint
             return Results.Created($"/carts/{result.Value.Id}", result.Value);
         })
         .AddEndpointFilter<ValidationFilter<AddCartRequest>>()
+        .AddEndpointFilter<IdempotencyFilter>()
         .WithTags("Cart");
     }
 }
