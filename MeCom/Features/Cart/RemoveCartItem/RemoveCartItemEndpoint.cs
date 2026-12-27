@@ -8,11 +8,14 @@ public sealed class RemoveCartItemEndpoint : IEndpoint
             Guid cartId,
             Guid itemId,
             RemoveCartItemHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(cartId, itemId, ct);
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CacheTags.Carts, ct);    
 
             return Results.NoContent();
         })

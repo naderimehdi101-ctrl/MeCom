@@ -15,6 +15,8 @@ public sealed class GetProductEndpoint : IEndpoint
 
             return Results.Ok(result.Value);
         })
+        .CacheOutput(CachePolicies.Products)
+        .RequireRateLimiting(RateLimitingPolicies.ApiStandard)
         .WithTags("Products");
     }
 }

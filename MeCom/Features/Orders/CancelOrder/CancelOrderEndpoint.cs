@@ -7,11 +7,14 @@ public sealed class CancelOrderEndpoint : IEndpoint
         app.MapPost("/orders/{orderId:guid}/cancel", async (
             Guid orderId,
             CancelOrderHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(orderId, ct);
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CacheTags.Orders, ct);    
 
             return Results.NoContent();
         })

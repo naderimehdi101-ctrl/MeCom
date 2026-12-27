@@ -5,11 +5,14 @@ public sealed class CreateProductEndpoint : IEndpoint
         app.MapPost("/products", async (
             CreateProductRequest request,
             CreateProductHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(request, ct);
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CacheTags.Products, ct);    
 
             return Results.Created($"/products/{result.Value.Id}", result.Value);
         })

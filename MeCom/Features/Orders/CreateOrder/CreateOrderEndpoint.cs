@@ -7,14 +7,18 @@ public sealed class CreateOrderEndpoint : IEndpoint
         app.MapPost("/orders", async (
             CreateOrderRequest request,
             CreateOrderHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(request, ct);
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CacheTags.Orders, ct);    
 
             return Results.Created($"/orders/{result.Value.Id}", result.Value);
         })
+        .AddEndpointFilter<ValidationFilter<CreateOrderRequest>>()
         .WithTags("Orders");
     }
 }

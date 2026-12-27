@@ -18,6 +18,8 @@ public sealed class GetOrdersByUserEndpoint : IEndpoint
 
             return Results.Ok(result.Value);
         })
+        .CacheOutput(CachePolicies.Orders)
+        .RequireRateLimiting(RateLimitingPolicies.ApiStandard)
         .WithTags("Orders");
     }
 }

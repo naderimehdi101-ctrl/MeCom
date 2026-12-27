@@ -7,11 +7,14 @@ public sealed class ClearCartEndpoint : IEndpoint
         app.MapDelete("/carts/{cartId:guid}/items", async (
             Guid cartId,
             ClearCartHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(cartId, ct);
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CacheTags.Carts, ct);
 
             return Results.NoContent();
         })
