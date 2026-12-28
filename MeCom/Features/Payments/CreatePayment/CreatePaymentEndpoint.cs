@@ -9,12 +9,15 @@ public sealed class CreatePaymentEndpoint : IEndpoint
             Guid orderId,
             CreatePaymentRequest request,
             CreatePaymentHandler handler,
+            IOutputCacheStore cache,
             CancellationToken ct) =>
         {
             var result = await handler.HandleAsync(orderId, request, ct);
 
             if (result.IsFailed)
                 return result.ToProblemDetails();
+                
+            await cache.EvictByTagAsync(CachePolicies.Payments, ct);    
 
             return Results.Created($"/payments/{result.Value.Id}", result.Value);
         })

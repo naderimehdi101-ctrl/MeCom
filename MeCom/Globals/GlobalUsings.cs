@@ -52,3 +52,4 @@ global using Microsoft.IdentityModel.Tokens;
 global using Microsoft.OpenApi;
 global using Microsoft.Extensions.Diagnostics.HealthChecks;
 global using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
