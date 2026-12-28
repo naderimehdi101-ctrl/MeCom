@@ -1,8 +1,24 @@
-using System;
 
-namespace MeCom;
+namespace MeCom.Features.Payments.CreatePayment;
 
-public class CreatePaymentEndpoint
+public sealed class CreatePaymentEndpoint : IEndpoint
 {
-    // TODO: Add your implementation here
+    public static void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/orders/{orderId:guid}/payments", async (
+            Guid orderId,
+            CreatePaymentRequest request,
+            CreatePaymentHandler handler,
+            CancellationToken ct) =>
+        {
+            var result = await handler.HandleAsync(orderId, request, ct);
+
+            if (result.IsFailed)
+                return result.ToProblemDetails();
+
+            return Results.Created($"/payments/{result.Value.Id}", result.Value);
+        })
+        .AddEndpointFilter<ValidationFilter<CreatePaymentRequest>>()
+        .WithTags("Payments");
+    }
 }

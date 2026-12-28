@@ -1,8 +1,11 @@
-using System;
 
-namespace MeCom;
+namespace MeCom.Features.Payments.CreatePayment;
 
-public class CreatePaymentValidator
+public sealed class CreatePaymentValidator : AbstractValidator<CreatePaymentRequest>
 {
-    // TODO: Add your implementation here
+    public CreatePaymentValidator()
+    {
+        RuleFor(x => x.AmountCents).ValidAmountCents();
+        RuleFor(x => x.Currency).ValidPaymentCurrency();
+    }
 }

@@ -124,6 +124,34 @@ public static class UserValidationExtensions
             .IsInEnum().WithMessage("Invalid role.");
 }
 
+public static class PaymentValidationExtensions
+{
+    public static IRuleBuilderOptions<T, Guid> ValidPaymentId<T>(
+        this IRuleBuilder<T, Guid> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Payment id is required.");
+
+    public static IRuleBuilderOptions<T, long> ValidAmountCents<T>(
+        this IRuleBuilder<T, long> ruleBuilder)
+        => ruleBuilder
+            .GreaterThan(0).WithMessage("Amount must be greater than 0 cents.")
+            .LessThanOrEqualTo(100_000_000).WithMessage("Amount exceeds maximum allowed amount.");
+
+    public static IRuleBuilderOptions<T, string> ValidPaymentCurrency<T>(
+        this IRuleBuilder<T, string> ruleBuilder)
+        => ruleBuilder
+            .NotEmpty().WithMessage("Currency is required.")
+            .Length(3).WithMessage("Currency must be a 3-letter ISO code.")
+            .Matches("^[A-Za-z]{3}$").WithMessage("Currency must contain only letters.");
+
+    public static IRuleBuilderOptions<T, PaymentStatus> ValidPaymentStatus<T>(
+        this IRuleBuilder<T, PaymentStatus> ruleBuilder)
+        => ruleBuilder
+            .IsInEnum().WithMessage("Invalid payment status.");
+}
+
+
+
 public sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator) : IEndpointFilter
     where TRequest : class
 {
