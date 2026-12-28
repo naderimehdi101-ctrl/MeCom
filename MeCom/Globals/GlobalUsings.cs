@@ -29,6 +29,10 @@ global using MeCom.Features.Products.UpdateProduct;
 
 global using MeCom.Features.HealthChecks;
 
+//Payments
+
+global using MeCom.Features.Payments.CreatePayment;
+
 // System
 global using System.ComponentModel.DataAnnotations;
 global using System.IdentityModel.Tokens.Jwt;
