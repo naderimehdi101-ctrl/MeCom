@@ -2,8 +2,7 @@ namespace MeCom.Features.Payments.CreatePayment;
 
 public sealed record CreatePaymentRequest(
     long AmountCents,
-    string Currency = "EUR",
-    string? IdempotencyKey = null
+    string Currency = "EUR"
 );
 
 public sealed record PaymentResponse(
@@ -24,17 +23,12 @@ public sealed class CreatePaymentHandler(MeComDbContext db)
     {
         var existing = await db.Payments
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.OrderId == orderId && p.IdempotencyKey == request.IdempotencyKey, ct);
-
-        if (existing is not null)
-        {
-            return Result.Ok(MapToResponse(existing));
-        }
+            .FirstOrDefaultAsync(p => p.OrderId == orderId, ct);
 
         var orderExists = await db.Orders.AnyAsync(o => o.Id == orderId, ct);
         if (!orderExists)
         {
-            return Result.Fail($"Order '{orderId}' was not found.");
+            return Result.Fail(new NotFoundError("Order", orderId));
         }
 
         var payment = new Payment
@@ -42,16 +36,19 @@ public sealed class CreatePaymentHandler(MeComDbContext db)
             OrderId = orderId,
             AmountCents = request.AmountCents,
             Currency = request.Currency.Trim().ToUpperInvariant(),
-            Status = PaymentStatus.Paid,
-            IdempotencyKey = request.IdempotencyKey!
+            Status = PaymentStatus.Paid
         };
 
         db.Payments.Add(payment);
         await db.SaveChangesAsync(ct);
 
-        return Result.Ok(MapToResponse(payment));
+        return Result.Ok(new PaymentResponse(
+            payment.Id,
+            payment.OrderId,
+            payment.AmountCents,
+            payment.Currency,
+            payment.Status,
+            payment.CreatedAt
+        ));
     }
-
-    private static PaymentResponse MapToResponse(Payment payment) =>
-        new(payment.Id, payment.OrderId, payment.AmountCents, payment.Currency, payment.Status, payment.CreatedAt);
 }
