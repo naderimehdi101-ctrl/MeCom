@@ -5,8 +5,9 @@ public sealed record LoginRequest(
     string Password);
 
 public sealed record LoginResponse(
-    int Id,
+    Guid Id,
     string Token,
+    string RefreshToken,
     string Email,
     Role Role);
 
@@ -16,11 +17,13 @@ public sealed class LoginHandler(
     IOptions<JwtOptions> jwtOptions,
     JwtSigningKeyProvider signingKeyProvider)
 {
-    public async Task<Result<LoginResponse>> HandleAsync(LoginRequest request)
+    public async Task<Result<LoginResponse>> HandleAsync(
+        LoginRequest request,
+        CancellationToken ct = default)
     {
         var email = request.Email.ToLower().Trim();
 
-        var user = await db.Users.FirstOrDefaultAsync(x => x.Email == email);
+        var user = await db.Users.FirstOrDefaultAsync(x => x.Email == email, ct);
         if (user is null)
             return Result.Fail<LoginResponse>("Invalid email or password");
 
@@ -30,10 +33,26 @@ public sealed class LoginHandler(
 
         var token = GenerateJwtToken(user);
 
+        var rawRefreshToken = RefreshTokenHelper.GenerateToken();
+        var now = DateTime.UtcNow;
+
+        var refreshToken = new RefreshToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            TokenHash = RefreshTokenHelper.HashToken(rawRefreshToken),
+            CreatedAtUtc = now,
+            ExpiresAtUtc = now.AddDays(jwtOptions.Value.RefreshTokenExpiryDays)
+        };
+
+        db.RefreshTokens.Add(refreshToken);
+        await db.SaveChangesAsync(ct);
+
         return Result.Ok(new LoginResponse(
             user.Id,
             token,
-            email,
+            rawRefreshToken,
+            user.Email,
             user.Role));
     }
 
