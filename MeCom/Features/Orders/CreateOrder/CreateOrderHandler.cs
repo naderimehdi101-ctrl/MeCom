@@ -93,3 +93,11 @@ public sealed class CreateOrderHandler(MeComDbContext db)
             order.TotalCents));
     }
 }
+
+public sealed class CreateOrderValidator : AbstractValidator<CreateOrderRequest>
+{
+    public CreateOrderValidator()
+    {
+        RuleFor(x => x.CartId).ValidCartId();
+    }
+}

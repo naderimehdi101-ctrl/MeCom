@@ -38,3 +38,11 @@ public sealed class UpdateCartItemHandler(MeComDbContext db)
             item.Quantity));
     }
 }
+
+public sealed class UpdateCartItemValidator : AbstractValidator<UpdateCartItemRequest>
+{
+    public UpdateCartItemValidator()
+    {
+        RuleFor(x => x.Quantity).ValidCartQuantity();
+    }
+}

@@ -1,14 +1,11 @@
 namespace MeCom.Features.Cart.AddCart;
 
-public sealed record AddCartRequest(
-    Guid UserId
-);
+public sealed record AddCartRequest(Guid UserId);
 
 public sealed record CartResponse(
     Guid Id,
     Guid UserId,
-    DateTimeOffset CreatedAt
-);
+    DateTimeOffset CreatedAt);
 
 public sealed class AddCartHandler(MeComDbContext db)
 {
@@ -37,5 +34,13 @@ public sealed class AddCartHandler(MeComDbContext db)
             cart.Id,
             cart.UserId,
             cart.CreatedAt));
+    }
+}
+
+public sealed class AddCartValidator : AbstractValidator<AddCartRequest>
+{
+    public AddCartValidator()
+    {
+        RuleFor(x => x.UserId).ValidUserId();
     }
 }

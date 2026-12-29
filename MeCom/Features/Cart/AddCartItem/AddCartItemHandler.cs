@@ -65,3 +65,12 @@ public sealed class AddCartItemHandler(MeComDbContext db)
             existingItem.Quantity));
     }
 }
+
+public sealed class AddCartItemValidator : AbstractValidator<AddCartItemRequest>
+{
+    public AddCartItemValidator()
+    {
+        RuleFor(x => x.ProductId).ValidProductId();
+        RuleFor(x => x.Quantity).ValidCartQuantity();
+    }
+}

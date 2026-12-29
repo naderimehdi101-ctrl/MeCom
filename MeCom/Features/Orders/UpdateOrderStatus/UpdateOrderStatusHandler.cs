@@ -34,3 +34,11 @@ public sealed class UpdateOrderStatusHandler(MeComDbContext db)
         return Result.Ok(new UpdateOrderStatusResponse(order.Id, order.Status));
     }
 }
+
+public sealed class UpdateOrderStatusValidator : AbstractValidator<UpdateOrderStatusRequest>
+{
+    public UpdateOrderStatusValidator()
+    {
+        RuleFor(x => x.Status).ValidOrderStatus();
+    }
+}
