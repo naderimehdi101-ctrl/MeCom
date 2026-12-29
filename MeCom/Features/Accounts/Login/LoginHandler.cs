@@ -15,7 +15,7 @@ public sealed class LoginHandler(
     MeComDbContext db,
     IPasswordHasher<User> hasher,
     IOptions<JwtOptions> jwtOptions,
-    JwtSigningKeyProvider signingKeyProvider)
+    JwtTokenService jwtTokenService)
 {
     public async Task<Result<LoginResponse>> HandleAsync(
         LoginRequest request,
@@ -31,7 +31,7 @@ public sealed class LoginHandler(
         if (verifyPassword == PasswordVerificationResult.Failed)
             return Result.Fail<LoginResponse>("Invalid email or password");
 
-        var token = GenerateJwtToken(user);
+        var token = jwtTokenService.GenerateJwtToken(user);
 
         var rawRefreshToken = RefreshTokenHelper.GenerateToken();
         var now = DateTime.UtcNow;
@@ -55,31 +55,16 @@ public sealed class LoginHandler(
             user.Email,
             user.Role));
     }
+}
 
-    private string GenerateJwtToken(User user)
+public sealed class LoginValidator : AbstractValidator<LoginRequest>
+{
+    public LoginValidator()
     {
-        var jwtKey = jwtOptions.Value.Key ?? throw new InvalidOperationException("Jwt:key is missing");
-        var jwtIssuer = jwtOptions.Value.Issuer;
-        var jwtAudience = jwtOptions.Value.Audience;
+        RuleFor(x => x.Email)
+            .ValidEmail();
 
-        var key = signingKeyProvider.SigningKey;
-        var credentials = signingKeyProvider.SigningCredentials;
-
-        var claims = new[]
-        {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Role.ToString())
-        };
-
-        var token = new JwtSecurityToken(
-            issuer: jwtIssuer,
-            audience: jwtAudience,
-            claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(jwtOptions.Value.ExpiryMinutes),
-            signingCredentials: credentials
-        );
-
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        RuleFor(x => x.Password)
+            .ValidPassword();
     }
 }

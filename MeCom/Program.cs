@@ -19,6 +19,7 @@ builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
 builder.Services.AddRateLimiting(builder.Configuration);
+
 builder.Services.AddMeComOutputCache();
 
 builder.AddMeComServices();

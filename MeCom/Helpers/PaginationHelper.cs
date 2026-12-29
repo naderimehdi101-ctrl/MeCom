@@ -15,8 +15,7 @@ public static class PaginationHelper
         int? lastId,
         int pageSize,
         Func<T, int> IdSelector,
-        CancellationToken ct = default
-        )
+        CancellationToken ct = default)
     {
         if (lastId < 0 || pageSize < 1)
             throw new ArgumentException("Last ID cannot be negative & Pagesize must be atleast 1");

@@ -12,7 +12,7 @@ public sealed record RefreshTokenResponse(
 public sealed class RefreshHandler(
     MeComDbContext db,
     IOptions<JwtOptions> jwtOptions,
-    JwtSigningKeyProvider signingKeyProvider)
+    JwtTokenService jwtTokenService)
 {
     public async Task<Result<RefreshTokenResponse>> HandleAsync(
         RefreshTokenRequest request,
@@ -58,7 +58,7 @@ public sealed class RefreshHandler(
         db.RefreshTokens.Add(newRefreshToken);
         await db.SaveChangesAsync();
 
-        var jwt = GenerateJwtToken(existing.User);
+        var jwt = jwtTokenService.GenerateJwtToken(existing.User);
 
         return Result.Ok(new RefreshTokenResponse(
             existing.User.Id,
@@ -66,32 +66,5 @@ public sealed class RefreshHandler(
             rawNewRefreshToken,
             existing.User.Email,
             existing.User.Role));
-    }
-
-    private string GenerateJwtToken(User user)
-    {
-        var jwtKey = jwtOptions.Value.Key ?? throw new InvalidOperationException("Jwt:key is missing");
-        var jwtIssuer = jwtOptions.Value.Issuer;
-        var jwtAudience = jwtOptions.Value.Audience;
-
-        var key = signingKeyProvider.SigningKey;
-        var credentials = signingKeyProvider.SigningCredentials;
-
-        var claims = new[]
-        {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Role.ToString())
-        };
-
-        var token = new JwtSecurityToken(
-            issuer: jwtIssuer,
-            audience: jwtAudience,
-            claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(jwtOptions.Value.ExpiryMinutes),
-            signingCredentials: credentials
-        );
-
-        return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }
