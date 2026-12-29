@@ -50,11 +50,35 @@ MeCom/
 │       ├── GetProduct/
 │       └── UpdateProduct/
 ├── Globals/
+│   ├── GlobalExceptionHandler.cs
+│   ├── GlobalIdempotencyFilter.cs
+│   ├── GlobalUsings.cs
+│   └── GlobalValidationFilter.cs
 ├── Helpers/
+│   ├── CacheTags.cs
+│   ├── ClaimPrincipals.cs
+│   ├── PaginationHelper.cs
+│   └── ToProblemDetails.cs
 ├── Infrastructure/
+│   ├── AuthAndAuthZ.cs
+│   ├── DatabaseSeed.cs
+│   ├── JwtSigningKeyProvider.cs
+│   ├── OutputCache.cs
+│   ├── RateLimiting.cs
+│   └── Swagger.cs
 ├── Models/
+│   ├── Cart.cs
+│   ├── IdempotencyRecords.cs
+│   ├── JwtOptions.cs
+│   ├── Order.cs
+│   ├── Payment.cs
+│   ├── Product.cs
+│   ├── Role.cs
+│   └── User.cs
 ├── Properties/
+│   └── launchSettings.json
 ├── appsettings.json
 ├── appsettings.Development.json
 ├── MeCom.csproj
 └── Program.cs
+
