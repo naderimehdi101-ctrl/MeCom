@@ -80,9 +80,9 @@
               "target": "Package",
               "version": "[11.0.1, )"
             },
-            "Npgsql.EntityFrameworkCore.PostgreSQL": {
+            "Microsoft.EntityFrameworkCore.Sqlite": {
               "target": "Package",
-              "version": "[11.0.0, )"
+              "version": "[11.0.1, )"
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",

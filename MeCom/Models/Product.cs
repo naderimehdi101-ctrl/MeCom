@@ -9,4 +9,5 @@ public sealed class Product
     public string Currency { get; set; } = "EUR";
     public int StockQuantity { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
+    [ConcurrencyCheck] public long Version { get; set; } = 1;
 }

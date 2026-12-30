@@ -11,8 +11,9 @@ global using FluentResults;
 global using FluentValidation;
 
 // MeCom Core & Infrastructure
-global using MeCom;
+
 global using MeCom.Database;
+global using MeCom.Database.Configurations;
 global using MeCom.Extensions;
 global using MeCom.Helpers;
 global using MeCom.Infrastructures;
@@ -32,6 +33,9 @@ global using MeCom.Features.HealthChecks;
 //Payments
 
 global using MeCom.Features.Payments.CreatePayment;
+global using MeCom.Features.Payments.GetPayment;
+global using MeCom.Features.Payments.GetPaymentsByOrder;
+global using MeCom.Features.Payments.RefundPayment;
 
 // System
 global using System.ComponentModel.DataAnnotations;
