@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace MeCom.Features.Products.UpdateProduct;
 
 public sealed record UpdateProductRequest(
@@ -5,7 +7,8 @@ public sealed record UpdateProductRequest(
     string Sku,
     long PriceCents,
     string Currency,
-    int StockQuantity);
+    int StockQuantity,
+    long Version);
 
 public sealed record UpdateProductResponse(
     Guid Id,
@@ -14,7 +17,8 @@ public sealed record UpdateProductResponse(
     long PriceCents,
     string Currency,
     int StockQuantity,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    long Version);
 
 public sealed class UpdateProductHandler(MeComDbContext db)
 {
@@ -25,7 +29,6 @@ public sealed class UpdateProductHandler(MeComDbContext db)
     {
         var product = await db.Products
             .FirstOrDefaultAsync(x => x.Id == id, ct);
-
         if (product is null)
             return Result.Fail<UpdateProductResponse>(new NotFoundError("Product", id));
 
@@ -33,16 +36,20 @@ public sealed class UpdateProductHandler(MeComDbContext db)
 
         var skuInUse = await db.Products
             .AnyAsync(x => x.Sku == sku && x.Id != id, ct);
-
         if (skuInUse)
             return Result.Fail<UpdateProductResponse>(
                 new ConflictError($"A product with SKU '{sku}' already exists."));
+
+        if(product.Version != request.Version)
+            return Result.Fail<UpdateProductResponse>(
+                new ConflictError("Product was updated by someone else. Refresh and try again."));        
 
         product.Name = request.Name.Trim();
         product.Sku = sku;
         product.PriceCents = request.PriceCents;
         product.Currency = request.Currency.Trim().ToUpperInvariant();
         product.StockQuantity = request.StockQuantity;
+        product.Version++;
 
         await db.SaveChangesAsync(ct);
 
@@ -53,7 +60,8 @@ public sealed class UpdateProductHandler(MeComDbContext db)
             product.PriceCents,
             product.Currency,
             product.StockQuantity,
-            product.CreatedAt));
+            product.CreatedAt,
+            product.Version));
     }
 }
 

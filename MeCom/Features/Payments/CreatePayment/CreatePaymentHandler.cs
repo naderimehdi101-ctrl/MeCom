@@ -25,11 +25,13 @@ public sealed class CreatePaymentHandler(MeComDbContext db)
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.OrderId == orderId, ct);
 
-        var orderExists = await db.Orders.AnyAsync(o => o.Id == orderId, ct);
-        if (!orderExists)
-        {
+        var order = await db.Orders.FirstOrDefaultAsync(o => o.Id == orderId, ct);
+        if (order is null)
             return Result.Fail(new NotFoundError("Order", orderId));
-        }
+        if (order.Status == OrderStatus.Paid)
+            return Result.Fail(new ConflictError($"Order '{orderId}' is already paid."));
+        if (order.Status == OrderStatus.Cancelled)
+            return Result.Fail(new ConflictError("Cannot pay for a cancelled order."));
 
         var payment = new Payment
         {
@@ -39,6 +41,7 @@ public sealed class CreatePaymentHandler(MeComDbContext db)
             Status = PaymentStatus.Paid
         };
 
+        order.Status = OrderStatus.Paid;
         db.Payments.Add(payment);
         await db.SaveChangesAsync(ct);
 

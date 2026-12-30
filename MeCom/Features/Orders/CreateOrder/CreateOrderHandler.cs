@@ -1,3 +1,5 @@
+using Microsoft.Build.Framework;
+
 namespace MeCom.Features.Orders.CreateOrder;
 
 public sealed record CreateOrderRequest(Guid CartId);
@@ -66,7 +68,10 @@ public sealed class CreateOrderHandler(MeComDbContext db)
         order.TotalCents = order.Items.Sum(i => i.UnitPriceCents * i.Quantity);
 
         foreach (var item in cart.Items)
+        {
             item.Product.StockQuantity -= item.Quantity;
+            item.Product.Version++;
+        }    
 
         db.Orders.Add(order);
         db.CartItems.RemoveRange(cart.Items);
