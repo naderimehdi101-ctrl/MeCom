@@ -18,6 +18,7 @@ public sealed class DeleteProductEndpoint : IEndpoint
 
             return Results.NoContent();
         })
+        .RequireAuthorization(Role.Admin.ToString())
         .WithTags("Products");
     }
 }

@@ -17,7 +17,7 @@ public sealed class CreatePaymentEndpoint : IEndpoint
             if (result.IsFailed)
                 return result.ToProblemDetails();
                 
-            await cache.EvictByTagAsync(CachePolicies.Payments, ct);    
+            await cache.EvictByTagAsync(CacheTags.Payments, ct);    
 
             return Results.Created($"/payments/{result.Value.Id}", result.Value);
         })

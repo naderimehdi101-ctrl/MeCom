@@ -16,6 +16,7 @@ public sealed class CreateProductEndpoint : IEndpoint
 
             return Results.Created($"/products/{result.Value.Id}", result.Value);
         })
+        .RequireAuthorization(Role.Admin.ToString())
         .AddEndpointFilter<ValidationFilter<CreateProductRequest>>()
         .AddEndpointFilter<IdempotencyFilter>()
         .WithTags("Products");

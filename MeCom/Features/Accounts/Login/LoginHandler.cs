@@ -15,7 +15,8 @@ public sealed class LoginHandler(
     MeComDbContext db,
     IPasswordHasher<User> hasher,
     IOptions<JwtOptions> jwtOptions,
-    JwtTokenService jwtTokenService)
+    JwtTokenService jwtTokenService,
+    TimeProvider timeProvider)
 {
     public async Task<Result<LoginResponse>> HandleAsync(
         LoginRequest request,
@@ -34,15 +35,14 @@ public sealed class LoginHandler(
         var token = jwtTokenService.GenerateJwtToken(user);
 
         var rawRefreshToken = RefreshTokenHelper.GenerateToken();
-        var now = DateTime.UtcNow;
-
+        
         var refreshToken = new RefreshToken
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
             TokenHash = RefreshTokenHelper.HashToken(rawRefreshToken),
-            CreatedAtUtc = now,
-            ExpiresAtUtc = now.AddDays(jwtOptions.Value.RefreshTokenExpiryDays)
+            CreatedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
+            ExpiresAtUtc = timeProvider.GetUtcNow().UtcDateTime.AddDays(jwtOptions.Value.RefreshTokenExpiryDays)
         };
 
         db.RefreshTokens.Add(refreshToken);

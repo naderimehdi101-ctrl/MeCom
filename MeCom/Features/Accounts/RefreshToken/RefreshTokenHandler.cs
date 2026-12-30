@@ -16,9 +16,9 @@ public sealed class RefreshHandler(
 {
     public async Task<Result<RefreshTokenResponse>> HandleAsync(
         RefreshTokenRequest request,
+        TimeProvider timeProvider,
         CancellationToken ct = default)
     {
-        var now = DateTime.UtcNow;
         var tokenHash = RefreshTokenHelper.HashToken(request.RefreshToken);
 
         var existing = await db.RefreshTokens
@@ -35,7 +35,7 @@ public sealed class RefreshHandler(
                 .ToListAsync(ct);
 
             foreach (var t in activeTokens)
-                t.RevokedAtUtc = now;
+                t.RevokedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
 
             await db.SaveChangesAsync(ct);
 
@@ -48,11 +48,11 @@ public sealed class RefreshHandler(
             Id = Guid.NewGuid(),
             UserId = existing.UserId,
             TokenHash = RefreshTokenHelper.HashToken(rawNewRefreshToken),
-            CreatedAtUtc = now,
-            ExpiresAtUtc = now.AddDays(jwtOptions.Value.RefreshTokenExpiryDays)
+            CreatedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
+            ExpiresAtUtc = timeProvider.GetUtcNow().UtcDateTime.AddDays(jwtOptions.Value.RefreshTokenExpiryDays)
         };
 
-        existing.RevokedAtUtc = now;
+        existing.RevokedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
         existing.ReplacedByTokenId = newRefreshToken.Id;
 
         db.RefreshTokens.Add(newRefreshToken);

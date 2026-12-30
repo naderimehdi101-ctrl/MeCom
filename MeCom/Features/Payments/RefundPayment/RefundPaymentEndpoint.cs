@@ -18,6 +18,7 @@ public sealed class RefundPaymentEndpoint : IEndpoint
 
             return Results.Ok(result.Value);
         })
+        .RequireAuthorization(Role.Admin.ToString())
         .AddEndpointFilter<IdempotencyFilter>()
         .RequireRateLimiting(RateLimitingPolicies.ApiStandard)
         .WithTags("Payments");

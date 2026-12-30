@@ -10,7 +10,8 @@ builder.Services
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
-builder.Services.AddSingleton<JwtSigningKeyProvider>();    
+builder.Services.AddSingleton<JwtSigningKeyProvider>();
+builder.Services.AddSingleton(TimeProvider.System);  
 
 builder.Services.AddDbContext<MeComDbContext>(options => options.UseSqlite("Data Source=MeCom.db"));
 builder.Services.AddMeComHealthChecks();

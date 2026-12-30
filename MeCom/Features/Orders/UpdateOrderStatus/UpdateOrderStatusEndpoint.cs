@@ -19,6 +19,7 @@ public sealed class UpdateOrderStatusEndpoint : IEndpoint
 
             return Results.Ok(result.Value);
         })
+        .RequireAuthorization(Role.Admin.ToString())
         .AddEndpointFilter<ValidationFilter<UpdateOrderStatusRequest>>()
         .WithTags("Orders");
     }

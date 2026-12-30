@@ -19,6 +19,7 @@ public sealed class UpdateProductEndpoint : IEndpoint
 
             return Results.Ok(result.Value);
         })
+        .RequireAuthorization(Role.Admin.ToString())
         .AddEndpointFilter<ValidationFilter<UpdateProductRequest>>()
         .WithTags("Products");
     }
