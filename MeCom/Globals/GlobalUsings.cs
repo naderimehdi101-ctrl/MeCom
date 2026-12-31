@@ -12,6 +12,7 @@ global using FluentValidation;
 
 // MeCom Core & Infrastructure
 
+global using MeCom.BackgroundServices;
 global using MeCom.Database;
 global using MeCom.Database.Configurations;
 global using MeCom.Extensions;

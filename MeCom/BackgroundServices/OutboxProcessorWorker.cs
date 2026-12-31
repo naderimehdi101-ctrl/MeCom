@@ -87,4 +87,3 @@ public sealed class OutboxProcessorWorker(
         await dbContext.SaveChangesAsync(ct);
     }
 }
-

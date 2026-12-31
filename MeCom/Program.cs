@@ -1,7 +1,4 @@
 
-using MeCom.BackgroundServices;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-//Program.cs
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +11,8 @@ builder.Services
 builder.Services.AddSingleton<JwtSigningKeyProvider>();
 builder.Services.AddSingleton(TimeProvider.System);  
 builder.Services.AddSingleton<IOutboxDispatcher, LoggingOutboxDispatcher>();
+
+builder.Services.AddHostedService<IdempotencyCleanupService>();
 
 builder.Services.AddDbContext<MeComDbContext>(options => options.UseSqlite("Data Source=MeCom.db"));
 builder.Services.AddMeComHealthChecks();
