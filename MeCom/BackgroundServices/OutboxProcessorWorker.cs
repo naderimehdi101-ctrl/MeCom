@@ -15,8 +15,19 @@ public sealed class OutboxProcessorWorker(
         {
             try
             {
-                await processba
+                await ProcessBatchAsync(stoppingToken);
             }
+            catch(OperationCanceledException) 
+                when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch(Exception ex)
+            {
+                logger.LogError(ex, "Outbox worker loop failed!");
+            }
+             
+             await timer.WaitForNextTickAsync(stoppingToken);   
         }
     }
 
@@ -25,11 +36,35 @@ public sealed class OutboxProcessorWorker(
         using var scope = scopeFactory.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<MeComDbContext>();
 
-        var messages =  dbContext.OutboxMessages
+        var messages = await dbContext.OutboxMessages
             .Where(x => x.ProcessedAt == null && x.RetryCount < MaxRetries)
             .OrderBy(x => x.OccurredAt)
             .Take(BatchSize)
             .ToListAsync(ct);
+            
+        if(messages.Count == 0)
+            return;
+            
+        foreach(var message in messages)
+        {
+            try
+            {
+                logger.LogInformation("Dispatching {Type} {ID}", message.Type, message.Id);
+                
+                message.ProcessedAt = DateTimeOffset.UtcNow;
+                message.LastError = null;
+            }
+            catch(Exception ex)
+            {
+                message.RetryCount++;
+                message.LastError = ex.Message[..Math.Min(ex.Message.Length, 1000)];
+                
+                logger.LogWarning
+                    (ex, "Outbox message {Id} failed (attempt {Retry})", message.Id, message.RetryCount);
+            }
+        }    
+        
+        await dbContext.SaveChangesAsync(ct);
     }
 }
 
