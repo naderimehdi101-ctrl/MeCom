@@ -22,14 +22,12 @@ public sealed class LoggingOutboxDispatcher(
 
 public sealed class OutboxProcessorWorker(
     IServiceScopeFactory scopeFactory,
+    IOptions<OutboxOptions> outboxOptions,
     ILogger<OutboxMessage> logger) : BackgroundService
 {
-    private const int BatchSize = 20;
-    private const int MaxRetries = 5;
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(outboxOptions.Value.PollIntervalSeconds));
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -57,9 +55,9 @@ public sealed class OutboxProcessorWorker(
         var dbContext = scope.ServiceProvider.GetRequiredService<MeComDbContext>();
 
         var messages = await dbContext.OutboxMessages
-            .Where(x => x.ProcessedAt == null && x.RetryCount < MaxRetries)
+            .Where(x => x.ProcessedAt == null && x.RetryCount < outboxOptions.Value.MaxRetries)
             .OrderBy(x => x.OccurredAt)
-            .Take(BatchSize)
+            .Take(outboxOptions.Value.BatchSize)
             .ToListAsync(ct);
             
         if(messages.Count == 0)

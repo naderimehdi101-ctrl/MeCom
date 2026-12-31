@@ -1,5 +1,3 @@
-
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
@@ -8,29 +6,32 @@ builder.Services
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
-builder.Services.AddSingleton<JwtSigningKeyProvider>();
-builder.Services.AddSingleton(TimeProvider.System);  
-builder.Services.AddSingleton<IOutboxDispatcher, LoggingOutboxDispatcher>();
-
-builder.Services.AddHostedService<IdempotencyCleanupService>();
+builder.Services
+    .AddOptions<OutboxOptions>()
+    .BindConfiguration(OutboxOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 builder.Services.AddDbContext<MeComDbContext>(options => options.UseSqlite("Data Source=MeCom.db"));
 builder.Services.AddMeComHealthChecks();
 
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<JwtSigningKeyProvider>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddSingleton<IOutboxDispatcher, LoggingOutboxDispatcher>();
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
-
-builder.Services.AddRateLimiting(builder.Configuration);
-
-builder.Services.AddMeComOutputCache();
-
 builder.AddMeComServices();
 
-builder.AddAuthentication();
-builder.AddAuthorization();
+builder.Services.AddHostedService<IdempotencyCleanupService>();
+builder.Services.AddHostedService<OutboxProcessorWorker>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+builder.AddAuthentication();
+builder.AddAuthorization();
+builder.Services.AddRateLimiting(builder.Configuration);
+builder.Services.AddMeComOutputCache();
 
 builder.AddSwaggerAuth();
 
@@ -39,19 +40,16 @@ var app = builder.Build();
 await app.SeedDatabaseAsync();
 
 app.UseExceptionHandler();
-
-app.UseOutputCache();
+app.UseHttpsRedirection();
 
 app.UseSwaggerAndSwaggerUI();
 
+app.UseOutputCache();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
 
-app.MapEndpoints(typeof(Program).Assembly);
-
 app.MapHealthCheckEndpoints();
-
-app.UseHttpsRedirection();
+app.MapEndpoints(typeof(Program).Assembly);
 
 app.Run();
