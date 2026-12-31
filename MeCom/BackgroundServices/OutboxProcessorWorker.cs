@@ -1,5 +1,25 @@
 namespace MeCom.BackgroundServices;
 
+public interface IOutboxDispatcher
+{
+    Task DispatchAsync(
+        OutboxMessage message,
+        CancellationToken ct);
+}
+
+public sealed class LoggingOutboxDispatcher(
+    ILogger<LoggingOutboxDispatcher> logger) : IOutboxDispatcher
+{
+    public Task DispatchAsync(
+        OutboxMessage message,
+        CancellationToken ct)
+    {
+        logger.LogInformation("Dispatching {Type} {ID}", message.Type, message.Id);
+        
+        return Task.CompletedTask;
+    }    
+}    
+
 public sealed class OutboxProcessorWorker(
     IServiceScopeFactory scopeFactory,
     ILogger<OutboxMessage> logger) : BackgroundService

@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Build.Framework;
 
 namespace MeCom.Features.Orders.CreateOrder;
@@ -22,6 +24,13 @@ public sealed record CreateOrderResponse(
     long TotalCents
 );
 
+public sealed record OrderCreatedEvent(
+    Guid OrderId,
+    Guid UserId,
+    long TotalCents,
+    DateTimeOffset CreatedAt);
+
+
 public sealed class CreateOrderHandler(MeComDbContext db)
 {
     public async Task<Result<CreateOrderResponse>> HandleAsync(
@@ -31,7 +40,7 @@ public sealed class CreateOrderHandler(MeComDbContext db)
         var cart = await db.Carts
             .Include(c => c.Items)
                 .ThenInclude(i => i.Product)
-            .AsSplitQuery()    
+            .AsSplitQuery()
             .FirstOrDefaultAsync(c => c.Id == request.CartId, ct);
 
         if (cart is null)
@@ -71,10 +80,26 @@ public sealed class CreateOrderHandler(MeComDbContext db)
         {
             item.Product.StockQuantity -= item.Quantity;
             item.Product.Version++;
-        }    
+        }
+
+        var outboxEvent = new OrderCreatedEvent(
+           order.Id,
+           order.UserId,
+           order.TotalCents,
+           order.CreatedAt);
+
+        var outboxMessage = new OutboxMessage
+        {
+            Id = Guid.NewGuid(),
+            Type = OutboxEventTypes.OrderCreated,
+            PayloadJson = JsonSerializer.Serialize(outboxEvent),
+            OccurredAt = order.CreatedAt,
+            RetryCount = 0
+        };
 
         db.Orders.Add(order);
         db.CartItems.RemoveRange(cart.Items);
+        db.OutboxMessages.Add(outboxMessage);
 
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
