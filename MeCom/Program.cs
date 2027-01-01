@@ -26,6 +26,7 @@ builder.AddMeComServices();
 
 builder.Services.AddHostedService<IdempotencyCleanupService>();
 builder.Services.AddHostedService<OutboxProcessorWorker>();
+builder.Services.AddHostedService<ExpiredOrderWorker>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();

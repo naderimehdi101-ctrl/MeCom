@@ -15,4 +15,5 @@ public static class OutboxEventTypes
 {
     public const string OrderCreated = "OrderCreated.v1";
     public const string OrderCancelled = "OrderCancelled.v1";
+    public const string OrderExpired = "OrderExpired.v1";
 }

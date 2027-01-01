@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace MeCom.BackgroundServices;
 
 
@@ -6,7 +8,7 @@ public sealed class ExpiredOrderWorker(
     ILogger<ExpiredOrderWorker> logger) : BackgroundService
 {
     private const int BatchSize = 20;
-    
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(15));
@@ -15,19 +17,19 @@ public sealed class ExpiredOrderWorker(
         {
             try
             {
-                await ProcessBatchAsync(stoppingToken);
+                await ExpiresOrderAsync(stoppingToken);
             }
-            catch(OperationCanceledException) 
+            catch (OperationCanceledException)
                 when (stoppingToken.IsCancellationRequested)
             {
                 break;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                logger.LogError(ex, "Outbox worker loop failed!");
+                logger.LogError(ex, "Expire order worker failed!");
             }
-             
-             await timer.WaitForNextTickAsync(stoppingToken);   
+
+            await timer.WaitForNextTickAsync(stoppingToken);
         }
     }
 
@@ -35,9 +37,9 @@ public sealed class ExpiredOrderWorker(
     {
         using var scope = scopeFactory.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<MeComDbContext>();
-        
+
         var now = TimeProvider.System.GetUtcNow().UtcDateTime;
-        
+
         var orders = await dbContext.Orders
             .Include(x => x.Items)
             .ThenInclude(x => x.Product)
@@ -45,25 +47,35 @@ public sealed class ExpiredOrderWorker(
             .OrderBy(x => x.ExpiresAt)
             .Take(BatchSize)
             .ToListAsync(ct);
-            
-        if(orders.Count == 0) 
+
+        if (orders.Count == 0)
             return;
-            
+
         await using var transaction = await dbContext.Database.BeginTransactionAsync(ct);
-        
-        foreach(var order in orders)
+
+        foreach (var order in orders)
         {
             order.Status = OrderStatus.Cancelled;
             order.ExpiresAt = null;
-            
-            foreach(var items in order.Items)
+
+            dbContext.OutboxMessages.Add(new OutboxMessage
             {
-                if(items.Product is not null)
+                Id = Guid.NewGuid(),
+                Type = OutboxEventTypes.OrderExpired,
+                PayloadJson = JsonSerializer.Serialize(new { order.Id, order.UserId, ExpiredAt = now }),
+                OccurredAt = now,
+                RetryCount = 0
+            });
+
+
+            foreach (var items in order.Items)
+            {
+                if (items.Product is not null)
                     items.Product.StockQuantity += items.Quantity;
             }
         }
-        
+
         await dbContext.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);      
+        await transaction.CommitAsync(ct);
     }
 }
