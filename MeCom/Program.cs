@@ -19,7 +19,9 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<JwtSigningKeyProvider>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<IOutboxDispatcher, LoggingOutboxDispatcher>();
+
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
+
 builder.AddMeComServices();
 
 builder.Services.AddHostedService<IdempotencyCleanupService>();

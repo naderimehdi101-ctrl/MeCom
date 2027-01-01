@@ -42,6 +42,7 @@ public sealed class CreatePaymentHandler(MeComDbContext db)
         };
 
         order.Status = OrderStatus.Paid;
+        order.ExpiresAt = null;
         db.Payments.Add(payment);
         await db.SaveChangesAsync(ct);
 

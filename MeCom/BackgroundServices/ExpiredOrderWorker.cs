@@ -1,0 +1,69 @@
+namespace MeCom.BackgroundServices;
+
+
+public sealed class ExpiredOrderWorker(
+    IServiceScopeFactory scopeFactory,
+    ILogger<ExpiredOrderWorker> logger) : BackgroundService
+{
+    private const int BatchSize = 20;
+    
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(15));
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await ProcessBatchAsync(stoppingToken);
+            }
+            catch(OperationCanceledException) 
+                when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch(Exception ex)
+            {
+                logger.LogError(ex, "Outbox worker loop failed!");
+            }
+             
+             await timer.WaitForNextTickAsync(stoppingToken);   
+        }
+    }
+
+    private async Task ExpiresOrderAsync(CancellationToken ct)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<MeComDbContext>();
+        
+        var now = TimeProvider.System.GetUtcNow().UtcDateTime;
+        
+        var orders = await dbContext.Orders
+            .Include(x => x.Items)
+            .ThenInclude(x => x.Product)
+            .Where(x => x.Status == OrderStatus.Pending && x.ExpiresAt <= now)
+            .OrderBy(x => x.ExpiresAt)
+            .Take(BatchSize)
+            .ToListAsync(ct);
+            
+        if(orders.Count == 0) 
+            return;
+            
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(ct);
+        
+        foreach(var order in orders)
+        {
+            order.Status = OrderStatus.Cancelled;
+            order.ExpiresAt = null;
+            
+            foreach(var items in order.Items)
+            {
+                if(items.Product is not null)
+                    items.Product.StockQuantity += items.Quantity;
+            }
+        }
+        
+        await dbContext.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);      
+    }
+}

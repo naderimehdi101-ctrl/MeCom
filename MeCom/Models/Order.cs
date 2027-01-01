@@ -14,6 +14,7 @@ public sealed class Order
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? ExpiresAt { get; set; }
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public long TotalCents { get; set; }
 

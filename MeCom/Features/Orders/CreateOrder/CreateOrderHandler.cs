@@ -75,6 +75,8 @@ public sealed class CreateOrderHandler(MeComDbContext db)
         };
 
         order.TotalCents = order.Items.Sum(i => i.UnitPriceCents * i.Quantity);
+        order.Status = OrderStatus.Pending;
+        order.ExpiresAt = order.CreatedAt.AddMinutes(15);
 
         foreach (var item in cart.Items)
         {
