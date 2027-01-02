@@ -15,13 +15,14 @@ public sealed class LoginHandler(
     MeComDbContext db,
     IPasswordHasher<User> hasher,
     IOptions<JwtOptions> jwtOptions,
-    JwtTokenService jwtTokenService,
-    TimeProvider timeProvider)
+    JwtTokenService jwtTokenService)
 {
     public async Task<Result<LoginResponse>> HandleAsync(
         LoginRequest request,
         CancellationToken ct = default)
     {
+        var now = DateTimeOffset.UtcNow;
+        
         var email = request.Email.ToLower().Trim();
 
         var user = await db.Users.FirstOrDefaultAsync(x => x.Email == email, ct);
@@ -41,8 +42,8 @@ public sealed class LoginHandler(
             Id = Guid.NewGuid(),
             UserId = user.Id,
             TokenHash = RefreshTokenHelper.HashToken(rawRefreshToken),
-            CreatedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
-            ExpiresAtUtc = timeProvider.GetUtcNow().UtcDateTime.AddDays(jwtOptions.Value.RefreshTokenExpiryDays)
+            CreatedAtUtc = now,
+            ExpiresAtUtc = now.AddDays(jwtOptions.Value.RefreshTokenExpiryDays)
         };
 
         db.RefreshTokens.Add(refreshToken);
@@ -61,10 +62,7 @@ public sealed class LoginValidator : AbstractValidator<LoginRequest>
 {
     public LoginValidator()
     {
-        RuleFor(x => x.Email)
-            .ValidEmail();
-
-        RuleFor(x => x.Password)
-            .ValidPassword();
+        RuleFor(x => x.Email).ValidEmail();
+        RuleFor(x => x.Password).ValidPassword();
     }
 }

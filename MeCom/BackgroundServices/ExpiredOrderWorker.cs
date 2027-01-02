@@ -39,7 +39,7 @@ public sealed class ExpiredOrderWorker(
 
         var dbContext = scope.ServiceProvider.GetRequiredService<MeComDbContext>();
 
-        var now = TimeProvider.System.GetUtcNow().UtcDateTime;
+        var now = DateTimeOffset.UtcNow;
 
         var orders = await dbContext.Orders
             .Include(x => x.Items)
@@ -62,7 +62,7 @@ public sealed class ExpiredOrderWorker(
             dbContext.OutboxMessages.Add(new OutboxMessage
             {
                 Id = Guid.NewGuid(),
-                Type = OutboxEventTypes.OrderExpired,
+                Type = OutboxOrderEventTypes.OrderExpired,
                 PayloadJson = JsonSerializer.Serialize(new { order.Id, order.UserId, ExpiredAt = now }),
                 OccurredAt = now,
                 RetryCount = 0

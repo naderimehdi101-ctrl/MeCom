@@ -93,7 +93,7 @@ public sealed class CreateOrderHandler(MeComDbContext db)
         var outboxMessage = new OutboxMessage
         {
             Id = Guid.NewGuid(),
-            Type = OutboxEventTypes.OrderCreated,
+            Type = OutboxOrderEventTypes.OrderCreated,
             PayloadJson = JsonSerializer.Serialize(outboxEvent),
             OccurredAt = order.CreatedAt,
             RetryCount = 0

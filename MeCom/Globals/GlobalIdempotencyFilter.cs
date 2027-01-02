@@ -17,9 +17,7 @@ public sealed class IdempotencyFilter(MeComDbContext db) : IEndpointFilter
         var httpContext = context.HttpContext;
         if (!httpContext.Request.Headers.TryGetValue(HeaderName, out var keyValues) ||
         string.IsNullOrWhiteSpace(keyValues.ToString()))
-        {
             return Results.BadRequest(new { error = $"Missing required {HeaderName}' header!" });
-        }
 
         var key = keyValues.ToString().Trim();
 
@@ -29,7 +27,7 @@ public sealed class IdempotencyFilter(MeComDbContext db) : IEndpointFilter
         var requestHash = ComputeRequestHash(method, path, context.Arguments);
 
         var ct = httpContext.RequestAborted;
-        var now = DateTime.UtcNow;
+        var now = DateTimeOffset.UtcNow;
 
         var existing = await db.IdempotencyRecords
             .AsNoTracking()

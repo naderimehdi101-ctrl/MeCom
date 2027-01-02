@@ -16,11 +16,11 @@ public sealed class OutboxDispatcher(
     {
        switch (message.Type)
         {
-            case OutboxEventTypes.OrderExpired:
+            case OutboxOrderEventTypes.OrderExpired:
                 logger.LogInformation("Dispatching OrderExpired: {Payload}", message.PayloadJson);
                 break;
 
-            case OutboxEventTypes.OrderCreated:
+            case OutboxOrderEventTypes.OrderCreated:
                 logger.LogInformation("Dispatching OrderCreated: {Payload}", message.PayloadJson);
                 break;
 
