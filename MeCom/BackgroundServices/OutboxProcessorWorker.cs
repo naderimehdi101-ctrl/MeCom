@@ -7,15 +7,27 @@ public interface IOutboxDispatcher
         CancellationToken ct);
 }
 
-public sealed class LoggingOutboxDispatcher(
-    ILogger<LoggingOutboxDispatcher> logger) : IOutboxDispatcher
+public sealed class OutboxDispatcher(
+    ILogger<OutboxDispatcher> logger) : IOutboxDispatcher
 {
     public Task DispatchAsync(
         OutboxMessage message,
         CancellationToken ct)
     {
-        logger.LogInformation("Dispatching {Type} {ID}", message.Type, message.Id);
-        
+       switch (message.Type)
+        {
+            case OutboxEventTypes.OrderExpired:
+                logger.LogInformation("Dispatching OrderExpired: {Payload}", message.PayloadJson);
+                break;
+
+            case OutboxEventTypes.OrderCreated:
+                logger.LogInformation("Dispatching OrderCreated: {Payload}", message.PayloadJson);
+                break;
+
+            default:
+                logger.LogWarning("Unknown outbox event type: {Type}", message.Type);
+                break;
+        }
         return Task.CompletedTask;
     }    
 }    
@@ -53,6 +65,7 @@ public sealed class OutboxProcessorWorker(
     {
         using var scope = scopeFactory.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<MeComDbContext>();
+        var dispatcher = scope.ServiceProvider.GetRequiredService<IOutboxDispatcher>();
 
         var messages = await dbContext.OutboxMessages
             .Where(x => x.ProcessedAt == null && x.RetryCount < outboxOptions.Value.MaxRetries)
@@ -68,7 +81,8 @@ public sealed class OutboxProcessorWorker(
             try
             {
                 logger.LogInformation("Dispatching {Type} {ID}", message.Type, message.Id);
-                
+
+                await dispatcher.DispatchAsync(message, ct);
                 message.ProcessedAt = DateTimeOffset.UtcNow;
                 message.LastError = null;
             }

@@ -27,7 +27,7 @@ public sealed class JwtTokenService(
             issuer: jwtIssuer,
             audience: jwtAudience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(jwtOptions.Value.ExpiryMinutes),
+            expires: DateTime.UtcNow.AddHours(jwtOptions.Value.ExpiryMinutes),
             signingCredentials: credentials
         );
 

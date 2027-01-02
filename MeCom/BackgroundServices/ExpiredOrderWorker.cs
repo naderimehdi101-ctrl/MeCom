@@ -36,6 +36,7 @@ public sealed class ExpiredOrderWorker(
     private async Task ExpiresOrderAsync(CancellationToken ct)
     {
         using var scope = scopeFactory.CreateScope();
+
         var dbContext = scope.ServiceProvider.GetRequiredService<MeComDbContext>();
 
         var now = TimeProvider.System.GetUtcNow().UtcDateTime;
@@ -74,8 +75,14 @@ public sealed class ExpiredOrderWorker(
                     items.Product.StockQuantity += items.Quantity;
             }
         }
-
-        await dbContext.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+        try
+        {
+            await dbContext.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+        catch(DbUpdateConcurrencyException ex)
+        {
+            logger.LogWarning(ex, "Concurrency conflict while expiring order batch; retrying on next tick.");
+        }
     }
 }
