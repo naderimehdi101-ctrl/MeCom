@@ -11,9 +11,15 @@ public sealed class OutboxMessage
     public string? LastError { get; set; }
 }
 
-public static class OutboxEventTypes
+public static class OutboxOrderEventTypes
 {
     public const string OrderCreated = "OrderCreated.v1";
     public const string OrderCancelled = "OrderCancelled.v1";
     public const string OrderExpired = "OrderExpired.v1";
+}
+
+public static class OutboxPaymentEventTypes
+{
+    public const string PaymentPaid = "PaymentPaid.v1";
+    public const string PaymentRefunded = "PaymentRefunded.v1";
 }
